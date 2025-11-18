@@ -1,22 +1,64 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Card, CardTitle, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
+import { useAuth } from "@/app/contexts/auth-context";
 
 export default function LoginForm() {
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [showPaswword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
+  const { login } = useAuth();
 
-  const handleLoginSumbit = (e: React.FormEvent) => {
+  const handleLoginSumbit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log(loginEmail, loginPassword);
-  };
+    setError("");
+    setIsLoading(true);
+    
+    try{
+      const response = await fetch("http://localhost:8080/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          email: loginEmail,
+          password: loginPassword,
+        }),
+      })
+
+      const data = await response.json();
+
+      if(!response.ok){
+        throw new Error(data.message || "Something went wrong!");
+      }
+
+      // Use the login function from auth context
+      // The backend only returns token, so we extract user info from the token or use the email
+      login(data.token, {
+        id: data.id || loginEmail, // Use email as fallback if no id
+        name: data.name || loginEmail.split('@')[0], // Use email prefix as fallback
+        email: loginEmail,
+      });
+
+      router.push("/");
+    }catch(error){
+      console.error("Login failed:", error);
+      setError(error instanceof Error ? error.message : "Login failed. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   return (
     <Card className="shadow-lg">
@@ -31,6 +73,12 @@ export default function LoginForm() {
 
       <CardContent>
         <form onSubmit={handleLoginSumbit} className="space-y-4">
+          {error && (
+            <div className="p-3 text-sm text-red-500 bg-red-50 border border-red-200 rounded">
+              {error}
+            </div>
+          )}
+
           <div className="space-y-2">
             <Label
               htmlFor="login-email"
@@ -77,9 +125,10 @@ export default function LoginForm() {
 
           <Button
             type="submit"
+            disabled={isLoading}
             className="w-full bg-green-600 text-white hover:bg-green-700 transition-colors"
           >
-            Log In
+            {isLoading ? "Logging in..." : "Log In"}
           </Button>
           <div className="text-center pt-4">
             <p className="text-sm text-muted-foreground">
