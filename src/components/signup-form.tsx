@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Card, CardTitle, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useAuth } from "@/app/contexts/auth-context";
 
 export default function SignUpForm() {
   const [signupEmail, setSignupEmail] = useState("");
@@ -19,18 +21,59 @@ export default function SignUpForm() {
   );
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
+  const { login } = useAuth();
 
-  function handleSignupSumbit(e: React.FormEvent) {
+  async function handleSignupSumbit(e: React.FormEvent) {
     e.preventDefault();
+    setError("");
+
     if (signupPassword !== signupConfirmPassword) {
-      alert("Passwords do not match");
+      setError("Passwords do not match");
       return;
     }
-    console.log("Signup attempt:", {
-      email: signupEmail,
-      name: signupName,
-      lastName: signupLastName,
-    });
+
+    setIsLoading(true);
+
+    try {
+      const fullName = `${signupName} ${signupLastName}`.trim();
+      
+      const response = await fetch("http://localhost:8080/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          email: signupEmail,
+          name: fullName,
+          password: signupPassword,
+          role: userType.toUpperCase(), // Convert to FREELANCER or CLIENT
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Something went wrong!");
+      }
+
+      // Login the user with the returned token
+      login(data.token, {
+        id: data.id || signupEmail,
+        name: fullName,
+        email: signupEmail,
+      });
+
+      router.push("/");
+    } catch (error) {
+      console.error("Signup failed:", error);
+      setError(error instanceof Error ? error.message : "Signup failed. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -46,6 +89,12 @@ export default function SignUpForm() {
 
       <CardContent>
         <form onSubmit={handleSignupSumbit} className="space-y-4">
+          {error && (
+            <div className="p-3 text-sm text-red-500 bg-red-50 border border-red-200 rounded">
+              {error}
+            </div>
+          )}
+
           <div className="space-y-2">
             <Label
               htmlFor="signup-email"
@@ -199,9 +248,12 @@ export default function SignUpForm() {
             </RadioGroup>
           </div>
 
-          <Button type="submit"
-          className="w-full bg-green-600 text-white hover:bg-green-700 transition-colors">
-            Register
+          <Button 
+            type="submit"
+            disabled={isLoading}
+            className="w-full bg-green-600 text-white hover:bg-green-700 transition-colors"
+          >
+            {isLoading ? "Creating account..." : "Register"}
           </Button>
           <div className="text-center pt-4">
             <p className="text-sm text-muted-foreground">

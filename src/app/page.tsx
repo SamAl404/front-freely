@@ -4,6 +4,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@radix-ui/react-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/navbar";
+import Link from "next/link";
 import {
   Search,
   Laptop,
@@ -23,76 +24,38 @@ type Service = {
   description: string;
 };
 
-const freelancers = [
-  {
-    id: 1,
-    name: "Sara Chen",
-    title: "Full-Stack Developer",
-    description:
-      "Experienced developer specializing in modern web applications with 5+ years in the industry.",
-    skills: ["React", "Node.js", "TypeScript"],
-    avatar: "",
-  },
-  {
-    id: 2,
-    name: "David Lee",
-    title: "UI/UX Designer",
-    description:
-      "Creative designer focused on user-centered design with a passion for creating intuitive interfaces.",
-    skills: ["Figma", "Adobe XD", "Photoshop"],
-    avatar: "",
-  },
-  {
-    id: 3,
-    name: "Maria Rodriguez",
-    title: "Mobile App Developer",
-    description:
-      "Expert in building cross-platform mobile applications with a focus on performance and user experience.",
-    skills: ["React Native", "Flutter", "Swift"],
-    avatar: "",
-  },
-  {
-    id: 4,
-    name: "James Wilson",
-    title: "Digital Marketing Specialist",
-    description:
-      "Results-driven marketer with expertise in SEO, content strategy, and social media campaigns.",
-    skills: ["SEO", "Google Ads", "Content Marketing"],
-    avatar: "",
-  },
-  {
-    id: 5,
-    name: "Emily Taylor",
-    title: "Graphic Designer",
-    description:
-      "Creative professional specializing in brand identity, illustration, and visual storytelling.",
-    skills: ["Illustrator", "Photoshop", "Branding"],
-    avatar: "",
-  },
-  {
-    id: 6,
-    name: "Alex Kumar",
-    title: "Data Scientist",
-    description:
-      "Analytical expert turning complex data into actionable insights using machine learning and AI.",
-    skills: ["Python", "TensorFlow", "SQL"],
-    avatar: "",
-  },
-];
+const topFreelancers = async () => {
+  try {
+    const res = await fetch("http://localhost:8080/api/freelancers/cards", {
+      method: "GET",
+      // If this is a Next.js server component and you want fresh data each request:
+      cache: "no-store",
+    });
 
-{
-  /*Provisional data for services, this data is suposed to be retrieved from the database*/
+    if (!res.ok) {
+      throw new Error(
+        `Failed to fetch services: ${res.status} ${res.statusText}`
+      );
+    }
+
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  } catch (err) {
+    console.error("Error fetching services:", err);
+    return [];
+  }
 }
 
+
 const serviceIcons: Record<number, LucideIcon> = {
-  7: Laptop, // Web Development
-  8: Smartphone, // Mobile App Development
-  9: Palette, // UI/UX Design
-  10: TrendingUp, // Digital Marketing
-  11: Pen, // Graphic Design
-  12: Database, // Data Analysis
-  13: FileText, // Content Writing
-  14: Video,
+  1: Laptop, // Web Development
+  2: Smartphone, // Mobile App Development
+  3: Palette, // UI/UX Design
+  4: TrendingUp, // Digital Marketing
+  5: Pen, // Graphic Design
+  6: Database, // Data Analysis
+  7: FileText, // Content Writing
+  11: Video, //Content creation
 };
 
 const services = async () => {
@@ -119,6 +82,7 @@ const services = async () => {
 
 export default async function Home() {
   const servicesData = await services();
+  const freelancers = await topFreelancers();
   return (
     <div className="min-h-screen bg-background">
       {/* Navbar */}
@@ -168,13 +132,13 @@ export default async function Home() {
                   <div className="flex items-start space-x-4 mb-4">
                     <Avatar className="h-16 w-16">
                       <AvatarImage
-                        src={freelancer.avatar || "/placeholder.svg"}
+                        src={freelancer.avatar || "/profile-circle.svg"}
                         alt={freelancer.name}
                       />
                       <AvatarFallback>
                         {freelancer.name
                           .split(" ")
-                          .map((name) => name[0])
+                          .map((name: string) => name[0])
                           .join("")}
                       </AvatarFallback>
                     </Avatar>
@@ -183,7 +147,7 @@ export default async function Home() {
                         {freelancer.name}
                       </h4>
                       <p className="text-muted-foreground">
-                        {freelancer.title}
+                        {freelancer.career}
                       </p>
                     </div>
                   </div>
@@ -191,7 +155,7 @@ export default async function Home() {
                     {freelancer.description}
                   </p>
                   <div className="flex flex-wrap gap-2 mb-4">
-                    {freelancer.skills.map((skill) => (
+                    {freelancer.skills.map((skill: string) => (
                       <Badge
                         key={skill}
                         variant="secondary"
@@ -203,22 +167,26 @@ export default async function Home() {
                   </div>
 
                   <div className="flex">
-                    <Button className="bg-primary w-full text-primary-foreground hover:bg-primary/90">
-                      View Profile
-                    </Button>
+                    <Link href={`/freelancer/${freelancer.id}`} className="w-full">
+                      <Button className="bg-primary w-full text-primary-foreground hover:bg-primary/90">
+                        View Profile
+                      </Button>
+                    </Link>
                   </div>
                 </CardContent>
               </Card>
             ))}
           </div>
           <div className="text-center mt-8">
-            <Button
-              variant="outline"
-              size="lg"
-              className="border-primary text-primary hover:bg-primary hover:text-primary-foreground bg-transparent"
-            >
-              View All Freelancers
-            </Button>
+            <Link href="/freelancer">
+              <Button
+                variant="outline"
+                size="lg"
+                className="border-primary text-primary hover:bg-primary hover:text-primary-foreground bg-transparent"
+              >
+                View All Freelancers
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
@@ -271,13 +239,15 @@ export default async function Home() {
             top freelance talent.
           </p>
           <div className="flex flex-col sm:flex-row justify-center">
-            <Button
-              size="lg"
-              variant="outline"
-              className="border-primary-foregorund text-primary-foreground hover:bg-primary-foreground hover:text-primary bg-transparent"
-            >
-              Find Freelancers
-            </Button>
+            <Link href="/freelancer">
+              <Button
+                size="lg"
+                variant="outline"
+                className="border-primary-foregorund text-primary-foreground hover:bg-primary-foreground hover:text-primary bg-transparent"
+              >
+                Find Freelancers
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
