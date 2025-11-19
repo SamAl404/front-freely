@@ -60,14 +60,14 @@ export default function Navbar() {
         <nav className="hidden md:flex flex-1 justify-center">
           <ul className="flex items-center gap-6">
             <li>
-              <a href="#" className="hover:text-green-700/80 transition-colors">
+              <Link href="/freelancer" className="hover:text-green-700/80 transition-colors">
                 Find talent
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#" className="hover:text-green-700/80 transition-colors">
+              <Link href="/why-us" className="hover:text-green-700/80 transition-colors">
                 Why us?
-              </a>
+              </Link>
             </li>
           </ul>
         </nav>
