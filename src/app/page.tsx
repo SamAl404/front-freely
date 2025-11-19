@@ -4,6 +4,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@radix-ui/react-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/navbar";
+import Link from "next/link";
 import {
   Search,
   Laptop,
@@ -45,67 +46,6 @@ const topFreelancers = async () => {
   }
 }
 
-
-/*const freelancers = [
-  {
-    id: 1,
-    name: "Sara Chen",
-    title: "Full-Stack Developer",
-    description:
-      "Experienced developer specializing in modern web applications with 5+ years in the industry.",
-    skills: ["React", "Node.js", "TypeScript"],
-    avatar: "",
-  },
-  {
-    id: 2,
-    name: "David Lee",
-    title: "UI/UX Designer",
-    description:
-      "Creative designer focused on user-centered design with a passion for creating intuitive interfaces.",
-    skills: ["Figma", "Adobe XD", "Photoshop"],
-    avatar: "",
-  },
-  {
-    id: 3,
-    name: "Maria Rodriguez",
-    title: "Mobile App Developer",
-    description:
-      "Expert in building cross-platform mobile applications with a focus on performance and user experience.",
-    skills: ["React Native", "Flutter", "Swift"],
-    avatar: "",
-  },
-  {
-    id: 4,
-    name: "James Wilson",
-    title: "Digital Marketing Specialist",
-    description:
-      "Results-driven marketer with expertise in SEO, content strategy, and social media campaigns.",
-    skills: ["SEO", "Google Ads", "Content Marketing"],
-    avatar: "",
-  },
-  {
-    id: 5,
-    name: "Emily Taylor",
-    title: "Graphic Designer",
-    description:
-      "Creative professional specializing in brand identity, illustration, and visual storytelling.",
-    skills: ["Illustrator", "Photoshop", "Branding"],
-    avatar: "",
-  },
-  {
-    id: 6,
-    name: "Alex Kumar",
-    title: "Data Scientist",
-    description:
-      "Analytical expert turning complex data into actionable insights using machine learning and AI.",
-    skills: ["Python", "TensorFlow", "SQL"],
-    avatar: "",
-  },
-];*/
-
-{
-  /*Provisional data for services, this data is suposed to be retrieved from the database*/
-}
 
 const serviceIcons: Record<number, LucideIcon> = {
   1: Laptop, // Web Development
@@ -227,22 +167,26 @@ export default async function Home() {
                   </div>
 
                   <div className="flex">
-                    <Button className="bg-primary w-full text-primary-foreground hover:bg-primary/90">
-                      View Profile
-                    </Button>
+                    <Link href={`/freelancer/${freelancer.id}`} className="w-full">
+                      <Button className="bg-primary w-full text-primary-foreground hover:bg-primary/90">
+                        View Profile
+                      </Button>
+                    </Link>
                   </div>
                 </CardContent>
               </Card>
             ))}
           </div>
           <div className="text-center mt-8">
-            <Button
-              variant="outline"
-              size="lg"
-              className="border-primary text-primary hover:bg-primary hover:text-primary-foreground bg-transparent"
-            >
-              View All Freelancers
-            </Button>
+            <Link href="/freelancer">
+              <Button
+                variant="outline"
+                size="lg"
+                className="border-primary text-primary hover:bg-primary hover:text-primary-foreground bg-transparent"
+              >
+                View All Freelancers
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
@@ -295,13 +239,15 @@ export default async function Home() {
             top freelance talent.
           </p>
           <div className="flex flex-col sm:flex-row justify-center">
-            <Button
-              size="lg"
-              variant="outline"
-              className="border-primary-foregorund text-primary-foreground hover:bg-primary-foreground hover:text-primary bg-transparent"
-            >
-              Find Freelancers
-            </Button>
+            <Link href="/freelancer">
+              <Button
+                size="lg"
+                variant="outline"
+                className="border-primary-foregorund text-primary-foreground hover:bg-primary-foreground hover:text-primary bg-transparent"
+              >
+                Find Freelancers
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
