@@ -92,9 +92,11 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Button className="cursor-pointer bg-green-700 hover:bg-green-800 ">
-                Dashboard
-              </Button>
+              <Link href="/dashboard">
+                <Button className="cursor-pointer bg-green-700 hover:bg-green-800 ">
+                  Dashboard
+                </Button>
+              </Link>
               <DropdownMenu>
                 <DropdownMenuTrigger className="cursor-pointer flex items-center gap-2 align-bottom">
                   <Avatar>
